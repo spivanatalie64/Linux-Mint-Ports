@@ -1,0 +1,436 @@
+/* Modern Settings CSS - Cinnamon Settings Redesign
+ * Maintainer: Natalie Spiva <natalie@acreetionos.org>
+ * 
+ * A modern, clean design for Cinnamon System Settings inspired by
+ * GNOME 45+, Windows 11, and macOS System Settings.
+ * Features: sidebar navigation, rounded cards, smooth animations,
+ * modern spacing, and enhanced visual hierarchy.
+ */
+
+/* ===== ROOT COLORS (Catppuccin Mocha-based palette) ===== */
+@define-color accent_color @theme_selected_bg_color;
+@define-color accent_bg_color @theme_selected_bg_color;
+@define-color accent_fg_color @theme_selected_fg_color;
+
+@define-color bg_main #1e1e2e;
+@define-color bg_sidebar #181825;
+@define-color bg_card #313244;
+@define-color bg_card_hover #45475a;
+@define-color bg_card_active #585b70;
+@define-color bg_search #313244;
+
+@define-color text_primary #cdd6f4;
+@define-color text_secondary #a6adc8;
+@define-color text_dim #6c7086;
+@define-color text_accent @theme_selected_bg_color;
+
+@define-color border_color #45475a;
+@define-color separator_color rgba(69, 71, 90, 0.5);
+
+@define-color shadow_light rgba(0, 0, 0, 0.15);
+@define-color shadow_medium rgba(0, 0, 0, 0.25);
+@define-color shadow_heavy rgba(0, 0, 0, 0.4);
+
+/* ===== MAIN WINDOW ===== */
+.cinnamon-settings-window {
+    background-color: @bg_main;
+}
+
+/* ===== SIDEBAR ===== */
+.cs-sidebar {
+    background-color: @bg_sidebar;
+    border-right: 1px solid @border_color;
+    padding: 8px 0;
+}
+
+.cs-sidebar-category {
+    color: @text_dim;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 16px 16px 6px 16px;
+}
+
+.cs-sidebar-item {
+    color: @text_secondary;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px 8px 16px;
+    border-radius: 8px;
+    margin: 1px 8px;
+    transition: all 150ms ease;
+    min-height: 34px;
+}
+
+.cs-sidebar-item:hover {
+    background-color: @bg_card;
+    color: @text_primary;
+}
+
+.cs-sidebar-item:selected,
+.cs-sidebar-item:active {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    font-weight: 600;
+    box-shadow: 0 1px 3px @shadow_light;
+}
+
+.cs-sidebar-item-icon {
+    -gtk-icon-style: symbolic;
+    -gtk-icon-size: 16px;
+    margin-right: 10px;
+    opacity: 0.85;
+}
+
+.cs-sidebar-item:selected .cs-sidebar-item-icon,
+.cs-sidebar-item:active .cs-sidebar-item-icon {
+    opacity: 1.0;
+}
+
+/* ===== SEARCH BAR ===== */
+.cs-search-bar {
+    background-color: @bg_sidebar;
+    padding: 12px 12px 8px 12px;
+    border-bottom: 1px solid @border_color;
+}
+
+.cs-search-entry {
+    background-color: @bg_search;
+    color: @text_primary;
+    border: 1px solid @border_color;
+    border-radius: 10px;
+    padding: 8px 12px 8px 36px;
+    font-size: 13px;
+    min-height: 36px;
+    background-image: -gtk-icontheme("xsi-edit-find-symbolic");
+    background-position: 10px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    transition: all 200ms ease;
+}
+
+.cs-search-entry:focus {
+    border-color: @accent_bg_color;
+    box-shadow: 0 0 0 2px alpha(@accent_bg_color, 0.3);
+}
+
+.cs-search-entry:placeholder {
+    color: @text_dim;
+}
+
+/* ===== CATEGORY VIEW (GRID LAYOUT) ===== */
+.cs-category-view {
+    background-color: @bg_main;
+    padding: 0px;
+}
+
+.cs-category-view.view {
+    background-color: transparent;
+}
+
+.cs-category-label {
+    color: @text_dim;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 20px 0 8px 0;
+}
+
+.cs-category-icon-view {
+    background-color: transparent;
+    -GtkIconView-item-padding: 6;
+    -GtkIconView-column-spacing: 16;
+    -GtkIconView-row-spacing: 12;
+}
+
+/* ===== SETTINGS ITEM CARDS ===== */
+.cs-settings-item {
+    background-color: @bg_card;
+    border-radius: 12px;
+    padding: 4px;
+    margin: 4px;
+    transition: all 200ms cubic-bezier(0.2, 0, 0, 1);
+    box-shadow: 0 1px 2px @shadow_light;
+}
+
+.cs-settings-item:hover {
+    background-color: @bg_card_hover;
+    box-shadow: 0 2px 8px @shadow_medium;
+    transform: scale(1.01);
+}
+
+.cs-settings-item:active,
+.cs-settings-item:selected {
+    background-color: @accent_bg_color;
+    box-shadow: 0 2px 12px alpha(@accent_bg_color, 0.3);
+}
+
+.cs-settings-item-icon {
+    -gtk-icon-style: symbolic;
+    -gtk-icon-size: 32px;
+    margin-bottom: 4px;
+    opacity: 0.9;
+    color: @text_accent;
+}
+
+.cs-settings-item-label {
+    color: @text_primary;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.cs-settings-item:hover .cs-settings-item-label {
+    color: @text_primary;
+}
+
+/* ===== TOOLBAR / HEADER BAR ===== */
+.top_bar,
+.top_bar.toolbar {
+    background-color: @bg_sidebar;
+    border-bottom: 1px solid @border_color;
+    padding: 4px 8px;
+    min-height: 48px;
+}
+
+.top_bar.toolbar .raised {
+    background-color: transparent;
+}
+
+.top_bar.toolbar button {
+    border-radius: 8px;
+    min-height: 34px;
+    min-width: 34px;
+    padding: 4px 10px;
+    margin: 2px;
+    transition: all 150ms ease;
+}
+
+.top_bar.toolbar button:hover {
+    background-color: @bg_card_hover;
+}
+
+.top_bar.toolbar button:active {
+    background-color: @bg_card_active;
+}
+
+/* ===== BACK BUTTON ===== */
+#button_back {
+    border-radius: 8px;
+    min-height: 34px;
+    min-width: 34px;
+    padding: 4px;
+    margin: 2px 6px 2px 2px;
+    transition: all 150ms ease;
+}
+
+#button_back:hover {
+    background-color: @bg_card_hover;
+}
+
+#button_back:active {
+    background-color: @bg_card_active;
+}
+
+/* ===== STACK SWITCHER (TABS) ===== */
+GtkStackSwitcher,
+stack_switcher {
+    background-color: @bg_card;
+    border-radius: 10px;
+    padding: 3px;
+    min-height: 36px;
+}
+
+GtkStackSwitcher > button,
+stackswitcher button {
+    border-radius: 8px;
+    min-height: 30px;
+    padding: 4px 14px;
+    margin: 1px 2px;
+    font-size: 12px;
+    font-weight: 500;
+    color: @text_secondary;
+    background-color: transparent;
+    border: none;
+    transition: all 200ms ease;
+}
+
+GtkStackSwitcher > button:hover,
+stackswitcher button:hover {
+    background-color: @bg_card_hover;
+    color: @text_primary;
+}
+
+GtkStackSwitcher > button:checked,
+stackswitcher button:checked {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    font-weight: 600;
+    box-shadow: 0 1px 3px @shadow_light;
+}
+
+/* ===== CONTENT AREA ===== */
+.content_box {
+    background-color: @bg_main;
+    padding: 16px 20px;
+}
+
+GtkViewport,
+viewport {
+    background-color: transparent;
+}
+
+/* ===== CONTENT SETTINGS WIDGETS ===== */
+.cs-section-title {
+    color: @text_dim;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 20px 0 8px 0;
+}
+
+.cs-settings-group {
+    background-color: @bg_card;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    padding: 12px 0;
+    box-shadow: 0 1px 3px @shadow_light;
+}
+
+.cs-settings-row {
+    padding: 10px 16px;
+    border-bottom: 1px solid alpha(@border_color, 0.3);
+    transition: background-color 150ms ease;
+}
+
+.cs-settings-row:last-child {
+    border-bottom: none;
+    border-radius: 0 0 12px 12px;
+}
+
+.cs-settings-row:first-child {
+    border-radius: 12px 12px 0 0;
+}
+
+.cs-settings-row:hover {
+    background-color: alpha(@bg_card_hover, 0.5);
+}
+
+.cs-settings-row-label {
+    color: @text_primary;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.cs-settings-row-desc {
+    color: @text_secondary;
+    font-size: 12px;
+}
+
+/* ===== SCROLLBAR ===== */
+cs-category-view scrollbar,
+scrolledwindow scrollbar {
+    background-color: transparent;
+    min-width: 6px;
+    min-height: 6px;
+}
+
+cs-category-view scrollbar slider,
+scrolledwindow scrollbar.slider {
+    background-color: alpha(@text_dim, 0.4);
+    border-radius: 3px;
+    min-width: 6px;
+    min-height: 6px;
+}
+
+cs-category-view scrollbar slider:hover,
+scrolledwindow scrollbar.slider:hover {
+    background-color: alpha(@text_dim, 0.7);
+}
+
+cs-category-view scrollbar slider:active,
+scrolledwindow scrollbar.slider:active {
+    background-color: @accent_bg_color;
+}
+
+/* ===== SEPARATORS ===== */
+GtkSeparator,
+separator {
+    background-color: @separator_color;
+    min-height: 1px;
+    min-width: 1px;
+    margin: 8px 0;
+}
+
+/* ===== LIGHT THEME VARIANT ===== */
+.cs-light {
+    @define-color bg_main #eff1f5;
+    @define-color bg_sidebar #e6e9ef;
+    @define-color bg_card #ffffff;
+    @define-color bg_card_hover #ccd0da;
+    @define-color bg_card_active #bac2de;
+    @define-color bg_search #ccd0da;
+    
+    @define-color text_primary #4c4f69;
+    @define-color text_secondary #6c6f85;
+    @define-color text_dim #9ca0b0;
+    
+    @define-color border_color #ccd0da;
+    @define-color separator_color rgba(204, 208, 218, 0.5);
+    
+    @define-color shadow_light rgba(0, 0, 0, 0.06);
+    @define-color shadow_medium rgba(0, 0, 0, 0.1);
+    @define-color shadow_heavy rgba(0, 0, 0, 0.16);
+}
+
+/* ===== ANIMATIONS ===== 
+ * Smooth transitions for pane switching and content changes */
+@keyframes cs-fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cs-slide-in-right {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes cs-scale-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Apply animation to content changes */
+GtkStack,
+stack {
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ===== RESPONSIVE SPACING ===== */
+.cs-compact .cs-sidebar-item {
+    padding: 6px 12px;
+    min-height: 30px;
+    font-size: 12px;
+}
+
+.cs-compact .cs-category-label {
+    padding: 12px 12px 4px 12px;
+    font-size: 10px;
+}
+
+/* ===== ACCESSIBILITY: High Contrast ===== */
+.cs-high-contrast .cs-sidebar-item {
+    border: 2px solid @text_primary;
+}
+
+.cs-high-contrast .cs-settings-item {
+    border: 2px solid @text_primary;
+}
+
+.cs-high-contrast .cs-search-entry {
+    border: 2px solid @text_primary;
+}

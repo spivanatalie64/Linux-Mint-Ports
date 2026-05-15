@@ -1,0 +1,21 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+pkgname=mint-live-session
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="Live session tools for Linux Mint"
+arch=('x86_64')
+url="https://github.com/linuxmint/mint-live-session"
+license=('GPL')
+depends=()
+makedepends=('meson' 'ninja' 'git')
+source=("git+https://github.com/linuxmint/mint-live-session.git#tag=5.2.0")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "$srcdir/$pkgname" build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

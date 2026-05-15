@@ -1,0 +1,21 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+pkgname=slick-greeter
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="LightDM greeter for Linux Mint"
+arch=('x86_64')
+url="https://github.com/linuxmint/slick-greeter"
+license=('GPL')
+depends=('gtk3' 'lightdm' 'python-gobject' 'python-dbus')
+makedepends=('meson' 'ninja' 'git')
+source=("git+https://github.com/linuxmint/slick-greeter.git#tag=5.2.0")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "$srcdir/$pkgname" build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

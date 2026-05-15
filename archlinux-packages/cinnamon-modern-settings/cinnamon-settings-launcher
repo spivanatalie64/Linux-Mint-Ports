@@ -1,0 +1,46 @@
+#!/bin/bash
+# cinnamon-settings modern layout wrapper
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+#
+# This wrapper transparently activates the modern sidebar layout
+# when CINNAMON_MODERN_SETTINGS=1 (default) or when modern-settings.ui
+# is found alongside cinnamon-settings.py.
+#
+# Set CINNAMON_MODERN_SETTINGS=0 to force classic icon-grid layout.
+
+CS_DIR="/usr/share/cinnamon/cinnamon-settings"
+MODERN_DIR="/usr/share/cinnamon/cinnamon-settings/modern"
+
+export CINNAMON_MODERN_SETTINGS="${CINNAMON_MODERN_SETTINGS:-1}"
+
+if [ "$CINNAMON_MODERN_SETTINGS" = "1" ] && [ -f "$MODERN_DIR/modern_settings.py" ]; then
+    export PYTHONPATH="$MODERN_DIR:${PYTHONPATH:-}"
+    # Inject the modern module's sitecustomize hook before cinnamon-settings starts
+    python3 -c "
+import sys, os
+sys.path.insert(0, '$MODERN_DIR')
+try:
+    import modern_settings
+    modern_settings.apply_patches()
+except Exception as e:
+    print(f'modern_settings: patch application deferred to runtime: {e}', file=sys.stderr)
+" 2>/dev/null || true
+    exec python3 -c "
+import sys, os
+sys.path.insert(0, '$MODERN_DIR')
+os.environ['CINNAMON_MODERN_SETTINGS'] = '1'
+
+import modern_settings
+
+# Now import and run cinnamon-settings normally
+sys.path.insert(0, '$CS_DIR')
+os.chdir('$CS_DIR')
+
+# Apply patches before importing the main module
+# The patches will be applied after MainWindow is defined
+import importlib
+import cinnamon_settings_modern_bootstrap
+"
+else
+    exec "$CS_DIR/cinnamon-settings.py" "$@"
+fi

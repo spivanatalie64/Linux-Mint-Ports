@@ -1,0 +1,24 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+pkgname=cinnamon-modern-settings
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Modern sidebar layout for Cinnamon Settings"
+arch=('any')
+url="https://github.com/linuxmint/cinnamon"
+license=('GPL')
+depends=('cinnamon' 'python-gobject' 'python-xapp')
+optdepends=('cinnamon-control-center: for full settings support')
+source=("modern-settings.ui"
+        "modern-settings.css"
+        "modern_sidebar.py")
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  # Install modern settings UI and CSS
+  install -Dm644 "$srcdir/modern-settings.ui" "$pkgdir/usr/share/cinnamon/cinnamon-settings/modern/modern-settings.ui"
+  install -Dm644 "$srcdir/modern-settings.css" "$pkgdir/usr/share/cinnamon/cinnamon-settings/modern/modern-settings.css"
+  install -Dm644 "$srcdir/modern_sidebar.py" "$pkgdir/usr/share/cinnamon/cinnamon-settings/modern/modern_sidebar.py"
+
+  # Install launcher script
+  install -Dm755 "$srcdir/cinnamon-settings-launcher" "$pkgdir/usr/bin/cinnamon-settings-modern"
+}

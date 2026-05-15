@@ -1,0 +1,27 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+pkgname=cinnamon
+pkgver=6.7.0
+pkgrel=1
+pkgdesc="Desktop environment providing advanced innovative features and a traditional user experience"
+arch=('x86_64')
+url="https://github.com/linuxmint/cinnamon"
+license=('GPL')
+depends=('cjs' 'muffin' 'cinnamon-desktop' 'cinnamon-menus' 'cinnamon-settings-daemon'
+         'cinnamon-control-center' 'cinnamon-session' 'cinnamon-screensaver'
+         'gtk3' 'glib2' 'libxml2' 'xapp' 'polkit' 'gcr' 'libnm'
+         'networkmanager' 'libsecret' 'gstreamer' 'gst-plugins-base')
+makedepends=('meson' 'ninja' 'git' 'gobject-introspection')
+optdepends=('gstreamer: recorder support'
+             'networkmanager: NetworkManager support'
+             'yay: AUR package support')
+source=("git+https://github.com/linuxmint/cinnamon.git#tag=master.mint22")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "$srcdir/$pkgname" build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

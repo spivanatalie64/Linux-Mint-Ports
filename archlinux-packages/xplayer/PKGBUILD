@@ -1,0 +1,21 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+pkgname=xplayer
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="Media player for Linux Mint"
+arch=('x86_64')
+url="https://github.com/linuxmint/xplayer"
+license=('GPL')
+depends=('gtk3' 'gstreamer' 'gst-plugins-base' 'gst-plugins-good')
+makedepends=('meson' 'ninja' 'git')
+source=("git+https://github.com/linuxmint/xplayer.git#tag=5.2.0")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "$srcdir/$pkgname" build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

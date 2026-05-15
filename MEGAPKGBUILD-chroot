@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+# MEGAPKGBUILD - Build all Linux Mint packages for Arch Linux in a clean chroot
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+#
+# This script builds all the Linux Mint packages in a clean chroot environment
+# using arch-nspawn for proper dependency isolation.
+
+set -e
+
+# Configuration
+BUILD_DIR="/home/natalie/Projects/Linux-Mint-Ports/archlinux-packages"
+LOG_DIR="/tmp/megabuild-logs"
+CHROOT_DIR="/var/lib/archbuild/root"
+FAILED_PKGS=()
+SUCCESS_PKGS=()
+
+# Create directories
+mkdir -p "$LOG_DIR"
+mkdir -p "$CHROOT_DIR"
+
+# Function to build a single package in chrootuild_package() {
+    pkgname=$1
+    pkgdir="$BUILD_DIR/$pkgname"
+    
+    echo "=========================================="
+    echo "Building: $pkgname"
+    echo "=========================================="
+    
+    # Copy PKGBUILD to chroot
+    echo "Copying $pkgname to chroot..."
+    sudo mkdir -p "$CHROOT_DIR/$pkgname"
+    sudo cp -r "$pkgdir"/* "$CHROOT_DIR/$pkgname/"
+    
+    # Build in chroot
+    echo "Building $pkgname in chroot..."
+    if sudo arch-nspawn "$CHROOT_DIR" /bin/bash -c "
+        cd /$pkgname &&
+        makepkg --noconfirm --skipinteg
+    " > "$LOG_DIR/$pkgname.log" 2>&1; then
+        echo "✓ Successfully built $pkgname"
+        SUCCESS_PKGS+=("$pkgname")
+        
+        # Copy built packages back
+        sudo cp "$CHROOT_DIR/$pkgname"/*.pkg.tar.zst /tmp/ || true
+    else
+        echo "✗ Failed to build $pkgname"
+        echo "  Log: $LOG_DIR/$pkgname.log"
+        FAILED_PKGS+=("$pkgname")
+    fi
+    
+    # Clean up
+    sudo rm -rf "$CHROOT_DIR/$pkgname"
+}
+
+# Setup chroot environment
+setup_chroot() {
+    echo "Setting up clean chroot environment..."
+    
+    # Create chroot if it doesn't exist
+    if [ ! -d "$CHROOT_DIR" ]; then
+        echo "Creating new chroot..."
+        sudo mkdir -p "$CHROOT_DIR"
+        sudo pacstrap -c "$CHROOT_DIR" base base-devel git meson ninja
+    fi
+    
+    # Update chroot
+    echo "Updating chroot..."
+    sudo arch-nspawn "$CHROOT_DIR" pacman -Syu --noconfirm
+    
+    # Install additional build dependencies in chroot
+    echo "Installing build dependencies..."
+    sudo arch-nspawn "$CHROOT_DIR" pacman -S --noconfirm --needed \
+        gobject-introspection gtk3 python-gobject python-xapp \
+        cjs muffin cinnamon-desktop cinnamon-menus \
+        cinnamon-settings-daemon cinnamon-control-center \
+        cinnamon-session cinnamon-screensaver libnm networkmanager
+}
+
+# Build order with dependency handling
+echo "Starting MEGAPKGBUILD - Linux Mint for Arch Linux (Chroot Edition)"
+echo "Build directory: $BUILD_DIR"
+echo "Chroot directory: $CHROOT_DIR"
+echo "Logs directory: $LOG_DIR"
+echo ""
+
+# Setup chroot first
+setup_chroot
+
+# Phase 1: Core dependencies and base packages
+echo "Phase 1: Building core dependencies..."
+build_package "cinnamon"
+
+# Phase 2: Core Mint applications
+echo ""
+echo "Phase 2: Building core Mint applications..."
+build_package "mintdesktop"
+build_package "mintwelcome"
+build_package "mintreport"
+
+# Phase 3: System utilities
+echo ""
+echo "Phase 3: Building system utilities..."
+build_package "mintbackup"
+build_package "mintupload"
+build_package "gdebi"
+
+# Phase 4: Package management
+echo ""
+echo "Phase 4: Building package management tools..."
+build_package "mintsources"
+build_package "mintupdate"
+build_package "mintinstall"
+
+# Phase 5: Hardware and drivers
+echo ""
+echo "Phase 5: Building hardware tools..."
+build_package "driver-manager"
+build_package "mintnanny"
+
+# Phase 6: Themes and appearance
+echo ""
+echo "Phase 6: Building themes and appearance..."
+build_package "libreoffice-style-mint"
+build_package "mint-cursor-themes"
+build_package "circle-flags"
+build_package "cinnamon-themes"
+build_package "mint-y-colors"
+build_package "cinnamon-sounds"
+
+# Phase 7: Multimedia and file management
+echo ""
+echo "Phase 7: Building multimedia and file tools..."
+build_package "xplayer"
+build_package "nemo-extensions"
+build_package "folder-color-switcher"
+
+# Phase 8: Session and login
+echo ""
+echo "Phase 8: Building session tools..."
+build_package "slick-greeter"
+build_package "mint-live-session"
+
+# Phase 9: Thumbnailers and utilities
+echo ""
+echo "Phase 9: Building utilities..."
+build_package "xapp-thumbnailers"
+
+# Phase 10: Modern settings (last to ensure all deps are available)
+echo ""
+echo "Phase 10: Building modern settings..."
+build_package "cinnamon-modern-settings"
+
+# Summary
+echo ""
+echo "=========================================="
+echo "MEGAPKGBUILD Summary"
+echo "=========================================="
+echo "Successfully built: ${#SUCCESS_PKGS[@]} packages"
+for pkg in "${SUCCESS_PKGS[@]}"; do
+    echo "  ✓ $pkg"
+done
+
+echo ""
+echo "Failed to build: ${#FAILED_PKGS[@]} packages"
+if [ ${#FAILED_PKGS[@]} -gt 0 ]; then
+    for pkg in "${FAILED_PKGS[@]}"; do
+        echo "  ✗ $pkg (see $LOG_DIR/$pkg.log)"
+    done
+    echo ""
+    echo "Failed packages can be rebuilt individually with:"
+    echo "  sudo arch-nspawn $CHROOT_DIR /bin/bash -c 'cd /$pkg && makepkg --noconfirm'"
+    exit 1
+else
+    echo "  None! All packages built successfully."
+    echo ""
+    echo "Built packages are available in /tmp/"
+    echo "All Linux Mint packages have been successfully built for Arch Linux!"
+    exit 0
+fi

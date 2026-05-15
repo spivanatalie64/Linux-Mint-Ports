@@ -1,0 +1,195 @@
+#!/usr/bin/env bash
+# MEGAPKGBUILD - build all Linux Mint packages in an ArchISO root environment
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+
+set -euo pipefail
+
+BUILD_DIR="/home/natalie/Projects/Linux-Mint-Ports/archlinux-packages"
+LOG_DIR="/tmp/megabuild-logs"
+ISO_WORKDIR="/tmp/megabuild-archiso"
+ROOTFS_DIR=""
+FAILED_PKGS=()
+SUCCESS_PKGS=()
+
+usage() {
+  printf 'Usage: %s [--archiso]\n' "$0"
+  printf '  --archiso  Use mkarchiso and the generated airootfs as the build root\n'
+}
+
+USE_ARCHISO=false
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --archiso)
+      USE_ARCHISO=true
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'Unknown option: %s\n' "$1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+mkdir -p "$LOG_DIR"
+
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || {
+    printf 'Missing required tool: %s\n' "$1" >&2
+    exit 1
+  }
+}
+
+setup_archiso_rootfs() {
+  require_tool mkarchiso
+  require_tool arch-chroot
+  require_tool sudo
+
+  rm -rf "$ISO_WORKDIR"
+  mkdir -p "$ISO_WORKDIR/profile/airootfs" "$ISO_WORKDIR/out"
+
+  cat > "$ISO_WORKDIR/profile/profiledef.sh" <<'EOF'
+#!/usr/bin/env bash
+iso_name="megapkgbuild"
+iso_label="MEGAPKG"
+iso_publisher="Arch Linux"
+iso_application="MEGAPKGBUILD rootfs"
+iso_version="$(date +%Y.%m.%d)"
+install_dir="arch"
+arch="x86_64"
+pacman_conf="pacman.conf"
+airootfs_image_type="squashfs"
+airootfs_image_tool_options=('-comp' 'xz' '-b' '1M' '-Xdict-size' '1M')
+EOF
+
+  cat > "$ISO_WORKDIR/profile/pacman.conf" <<'EOF'
+[options]
+SigLevel    = Required DatabaseOptional
+LocalFileSigLevel = Optional
+ParallelDownloads = 5
+
+[core]
+Include = /etc/pacman.d/mirrorlist
+
+[extra]
+Include = /etc/pacman.d/mirrorlist
+EOF
+
+  cat > "$ISO_WORKDIR/profile/packages.x86_64" <<'EOF'
+base
+base-devel
+git
+meson
+ninja
+python
+python-gobject
+python-setuptools
+python-xapp
+gtk3
+EOF
+
+  printf 'Creating ArchISO rootfs...\n'
+  sudo mkarchiso -v -w "$ISO_WORKDIR/work" -o "$ISO_WORKDIR/out" "$ISO_WORKDIR/profile" >/tmp/megabuild-mkarchiso.log 2>&1 || {
+    printf 'mkarchiso failed, see /tmp/megabuild-mkarchiso.log\n' >&2
+    exit 1
+  }
+
+  if [ -d "$ISO_WORKDIR/work/x86_64/airootfs" ]; then
+    ROOTFS_DIR="$ISO_WORKDIR/work/x86_64/airootfs"
+  elif [ -d "$ISO_WORKDIR/work/airootfs" ]; then
+    ROOTFS_DIR="$ISO_WORKDIR/work/airootfs"
+  else
+    printf 'Could not locate archiso airootfs directory\n' >&2
+    exit 1
+  fi
+
+  sudo mkdir -p "$ROOTFS_DIR/workspace"
+  sudo cp -a "$BUILD_DIR/." "$ROOTFS_DIR/workspace/"
+}
+
+build_package_archiso() {
+  pkgname=$1
+  log_file="$LOG_DIR/$pkgname.log"
+
+  printf '==========================================\n'
+  printf 'Building: %s\n' "$pkgname"
+  printf '==========================================\n'
+
+  if sudo arch-chroot "$ROOTFS_DIR" /bin/bash -lc "
+    set -euo pipefail
+    cd /workspace/$pkgname
+    makepkg --asroot --syncdeps --noconfirm --cleanbuild --skipinteg
+  " >"$log_file" 2>&1; then
+    printf '✓ %s\n' "$pkgname"
+    SUCCESS_PKGS+=("$pkgname")
+  else
+    printf '✗ %s\n' "$pkgname"
+    printf '  log: %s\n' "$log_file"
+    FAILED_PKGS+=("$pkgname")
+  fi
+}
+
+packages=(
+  cinnamon
+  mintdesktop
+  mintwelcome
+  mintreport
+  mintbackup
+  mintupload
+  gdebi
+  mintsources
+  mintupdate
+  mintinstall
+  driver-manager
+  mintnanny
+  libreoffice-style-mint
+  mint-cursor-themes
+  circle-flags
+  cinnamon-themes
+  mint-y-colors
+  cinnamon-sounds
+  xplayer
+  nemo-extensions
+  folder-color-switcher
+  slick-greeter
+  mint-live-session
+  xapp-thumbnailers
+  cinnamon-modern-settings
+)
+
+if [ "$USE_ARCHISO" = true ]; then
+  printf 'Mode: ArchISO root environment\n'
+  printf 'Build directory: %s\n' "$BUILD_DIR"
+  printf 'Logs directory: %s\n' "$LOG_DIR"
+  printf '\n'
+  setup_archiso_rootfs
+
+  for pkg in "${packages[@]}"; do
+    build_package_archiso "$pkg"
+  done
+else
+  printf 'Use --archiso for the disposable Arch root environment.\n' >&2
+  exit 1
+fi
+
+printf '\n==========================================\n'
+printf 'MEGAPKGBUILD Summary\n'
+printf '==========================================\n'
+printf 'Successfully built: %d packages\n' "${#SUCCESS_PKGS[@]}"
+for pkg in "${SUCCESS_PKGS[@]}"; do
+  printf '  ✓ %s\n' "$pkg"
+done
+
+printf '\nFailed to build: %d packages\n' "${#FAILED_PKGS[@]}"
+if [ "${#FAILED_PKGS[@]}" -gt 0 ]; then
+  for pkg in "${FAILED_PKGS[@]}"; do
+    printf '  ✗ %s (see %s/%s.log)\n' "$pkg" "$LOG_DIR" "$pkg"
+  done
+  exit 1
+fi
+
+printf 'All packages built successfully.\n'

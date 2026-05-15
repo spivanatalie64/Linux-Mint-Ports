@@ -1,0 +1,21 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+pkgname=libreoffice-style-mint
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="LibreOffice theme for Linux Mint"
+arch=('x86_64')
+url="https://github.com/linuxmint/libreoffice-style-mint"
+license=('GPL')
+depends=('libreoffice-common')
+makedepends=('meson' 'ninja' 'git')
+source=("git+https://github.com/linuxmint/libreoffice-style-mint.git#tag=5.2.0")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "$srcdir/$pkgname" build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

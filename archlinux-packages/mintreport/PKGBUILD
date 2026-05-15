@@ -1,0 +1,21 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+pkgname=mintreport
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="System information and reporting tool for Linux Mint"
+arch=('x86_64')
+url="https://github.com/linuxmint/mintreport"
+license=('GPL')
+depends=('gtk3' 'python-gobject' 'python-dbus')
+makedepends=('meson' 'ninja' 'git')
+source=("git+https://github.com/linuxmint/mintreport.git#tag=5.2.0")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "$srcdir/$pkgname" build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

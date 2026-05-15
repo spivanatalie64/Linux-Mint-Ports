@@ -1,0 +1,24 @@
+# pack-refs with: peeled fully-peeled sorted 
+625677bf235c41dbea3026fa956beb436ac013d3 refs/heads/master
+4f0e8980448a27a9f61fd95f90c644ffceb78f52 refs/pull/10/head
+ce2b4d74b14fe337423ac7b6776bed13565ff369 refs/pull/10/merge
+039cb9de6c5a7a793325d011f08635a1bc8126a8 refs/pull/11/head
+579d7e6057a5e00d9037f8cf13ccad505bab4c6c refs/pull/12/head
+ab538ef9bf25245f3b3d23b6f5444f0e7bafe6c5 refs/pull/14/head
+e7350e4b8778904a9baf415c1b02d00d49399af5 refs/pull/16/head
+e9d92dca495b5b62942fb4a306b48a45640a06e8 refs/pull/16/merge
+f97fba33d38d2c4fc1f795140523730ee13e0401 refs/pull/18/head
+c99f3f4cb19f6cc9ced90e60fb4129d3f152f842 refs/pull/2/head
+6179fca23ccc558ecc09ee2daebd59934ca84b9a refs/pull/2/merge
+f5f683e070386fd75e2a21a09f1e5d6d7079065a refs/pull/20/head
+d3d2eb6db07f41a01925c04c38329211c9f4d004 refs/pull/20/merge
+8e1311ae0869bd49a2534dba08724bcf1c188b78 refs/pull/3/head
+db7681105ac3c8b570e1f2d2151dda5b2d86f543 refs/pull/3/merge
+9bb66a44427ba637eb08040863a7a22258381f08 refs/pull/4/head
+b0e74c4ed23b01832d82079ef62c7b8cc560b791 refs/pull/4/merge
+aec582ea76b773a3bda1ed082188cb278e23220f refs/pull/5/head
+c40e66c8bdceae75c62f21d840eafc29f8a9df78 refs/pull/6/head
+554c7b562cddff501027575e414aabf051a58310 refs/tags/1.3.4
+^dc6dcf15558f099233b8a92533f9d245d97f4a01
+be1c24fedae92b14a8b475d28e3deb6b2eaa72ac refs/tags/1.3.5
+^da8153653f5dbdaa4aa7d9ca39a7ad2531b11da8

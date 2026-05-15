@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  cinnamon-modern:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cinnamon-modern-settings
+    ports:
+      - "6080:6080"  # noVNC (browser access)
+      - "5900:5900"  # VNC (client access)
+    environment:
+      - CINNAMON_MODERN_SETTINGS=1
+    volumes:
+      # Mount our patches for easy iteration without rebuild
+      - ./patches/cinnamon-settings.py:/usr/share/cinnamon/cinnamon-settings/cinnamon-settings.py:ro
+      - ./patches/modern-settings.css:/usr/share/cinnamon/cinnamon-settings/modern/modern-settings.css:ro
+      - ./patches/modern-settings.ui:/usr/share/cinnamon/cinnamon-settings/modern/modern-settings.ui:ro
+      - ../archlinux-packages/shared/apt_compat.py:/usr/share/cinnamon/cinnamon-settings/modern/apt_compat.py:ro
+      - ../archlinux-packages/shared/ubuntu_drivers_compat.py:/usr/share/cinnamon/cinnamon-settings/modern/ubuntu_drivers_compat.py:ro
+    restart: unless-stopped

@@ -1,0 +1,21 @@
+# Maintainer: Natalie Spiva <natalie@acreetionos.org>
+pkgname=xapp-thumbnailers
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="Thumbnailers for XApp"
+arch=('x86_64')
+url="https://github.com/linuxmint/xapp-thumbnailers"
+license=('GPL')
+depends=()
+makedepends=('meson' 'ninja' 'git')
+source=("git+https://github.com/linuxmint/xapp-thumbnailers.git#tag=5.2.0")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "$srcdir/$pkgname" build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}
